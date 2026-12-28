@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F6F6D7;
+  --foreground: #171717;
+  --sabko-green: #124444;
+  --secondary: #C9BD3D;
+}
+
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sabko-green: var(--sabko-green);
+  --color-secondary: var(--secondary);
+  --font-faculty-glyphic: var(--font-faculty-glyphic);
+  --spacing-container: 2.875rem;
+  --animate-slow-spin: slow-spin 30s linear infinite;
+  --animate-marquee-right: marquee-right 50s linear infinite;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Faculty Glyphic, Helvetica, sans-serif;
+}
