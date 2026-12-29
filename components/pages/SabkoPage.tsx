@@ -2,7 +2,6 @@
 import Image from "next/image";
 import Navbar from "../Navbar";
 import { useEffect, useRef, useState } from "react";
-import { off } from "process";
 
 function Tag({ value }: { value: string }) {
     return (
@@ -19,41 +18,41 @@ function DiscDrag() {
     const [prevOffsetX, setPrevOffsetX] = useState(0)
     const [mouseDownX, setMouseDownX] = useState(0)
     const [mouseDown, setMouseDown] = useState(false)
-    const [flip, setFlip] = useState(false) 
+    const [flip, setFlip] = useState(false)
 
 
     function onMouseMove(e: MouseEvent) {
-        if(!discRef.current) return
+        if (!discRef.current) return
         const rect = discRef.current.getBoundingClientRect()
-        if(mouseDown) {
-            setOffsetX(Math.min(Math.max(prevOffsetX + e.clientX - mouseDownX, 0), rect.width/2))
+        if (mouseDown) {
+            setOffsetX(Math.min(Math.max(prevOffsetX + e.clientX - mouseDownX, 0), rect.width / 2))
         }
     }
     function onTouchMove(e: TouchEvent) {
-        if(!discRef.current) return
+        if (!discRef.current) return
         const rect = discRef.current.getBoundingClientRect()
-        if(mouseDown) {
-            setOffsetX(Math.min(Math.max(prevOffsetX + e.touches[0].clientX - mouseDownX, 0), rect.width/2))
+        if (mouseDown) {
+            setOffsetX(Math.min(Math.max(prevOffsetX + e.touches[0].clientX - mouseDownX, 0), rect.width / 2))
         }
     }
     function onMouseDown(e: MouseEvent) {
-        if(!containerRef.current ) return
+        if (!containerRef.current) return
         setPrevOffsetX(offsetX)
         setMouseDownX(e.clientX)
         setMouseDown(true)
     }
     function onTouchStart(e: TouchEvent) {
-        if(!containerRef.current ) return
+        if (!containerRef.current) return
         setPrevOffsetX(offsetX)
         setMouseDownX(e.touches[0].clientX)
         setMouseDown(true)
     }
     function onMouseUp() {
-        if(!containerRef.current) return
+        if (!containerRef.current) return
         setMouseDown(false)
     }
     function handleClick() {
-        if(prevOffsetX === offsetX) setFlip(x => !x)
+        if (prevOffsetX === offsetX) setFlip(x => !x)
     }
 
     useEffect(() => {
@@ -77,14 +76,215 @@ function DiscDrag() {
     return (
         <div className="flex justify-center">
             <div ref={containerRef} className="flex relative select-none w-full">
-                <div className="w-1/2 aspect-square relative z-1">
-                    <Image draggable={false} fill src="/images/strawberry-album-cover.png" className="pointer-events-none select-none" alt="Strawberry fields forever stylized album cover"/>
+                <div className="bg-[#477495] absolute w-1/2 aspect-square top-0 left-[0.6cqw]"></div>
+                <div className="w-1/2 z-1 aspect-square relative ">
+                    <Image draggable={false} fill src="/images/strawberry-album-cover.png" className="pointer-events-none select-none z-2" alt="Strawberry fields forever stylized album cover" />
                 </div>
-                <div onClick={handleClick} style={{ transform: "translateX("+ offsetX +"px"+")" }} className="w-1/2 aspect-square transition-all duration-50 ease-out relative -left-1/4 cursor-pointer">
-                    <Image fill src="/images/strawberry-disc-back.png" alt="Strawberry fields forever stylized disc" style={{ transform: flip ? "rotateY(0deg)" : "rotateY(90deg)", transitionDelay: flip ? "200ms" : "0ms" }} className={"transition-all duration-200 "}/>
-                    <Image fill src="/images/strawberry-disc.png" alt="Strawberry fields forever stylized disc" style={{ transform: flip ? "rotateY(90deg)" : "rotateY(0deg)", transitionDelay: flip ? "0ms" : "200ms" }} className={"transition-all duration-200 "}/>
-                    <div  ref={discRef} className="absolute top-0 left-0 w-full h-full"></div>
+                <div onClick={handleClick} style={{ transform: "translateX(" + offsetX + "px" + ")" }} className="w-1/2 aspect-square transition-all duration-50 ease-out relative -left-1/4 cursor-pointer">
+                    <Image fill src="/images/strawberry-disc-back.png" alt="Strawberry fields forever stylized disc" style={{ transform: flip ? "rotateY(0deg)" : "rotateY(90deg)", transitionDelay: flip ? "200ms" : "0ms" }} className={"transition-all duration-200 "} />
+                    <Image fill src="/images/strawberry-disc.png" alt="Strawberry fields forever stylized disc" style={{ transform: flip ? "rotateY(90deg)" : "rotateY(0deg)", transitionDelay: flip ? "0ms" : "200ms" }} className={"transition-all duration-200 "} />
+                    <div ref={discRef} className="absolute top-0 left-0 w-full h-full"></div>
                 </div>
+            </div>
+        </div>
+    )
+}
+
+type VinylParticle = {
+    id: number
+    x: number
+    y: number
+    tx: number
+    ty: number
+    size: number
+    rotation: number
+    duration: number
+}
+
+function VinylPlayer() {
+    const discRef = useRef<HTMLDivElement | null>(null)
+    const draggingRef = useRef(false)
+    const lastAngleRef = useRef(0)
+    const lastTimeRef = useRef(0)
+    const velocityRef = useRef(0)
+    const rotationRef = useRef(0)
+    const lastPointerRef = useRef({ x: 0, y: 0 })
+    const particleIdRef = useRef(0)
+    const particleTimersRef = useRef<number[]>([])
+    const lastParticleTimeRef = useRef(0)
+    const [rotation, setRotation] = useState(0)
+    const [particles, setParticles] = useState<VinylParticle[]>([])
+
+    function emitParticles(x: number, y: number, count: number) {
+        const nextParticles = Array.from({ length: count }, () => {
+            const angle = Math.random() * Math.PI * 2
+            const distance = 180 + Math.random() * 180
+
+            return {
+                id: ++particleIdRef.current,
+                x,
+                y,
+                tx: Math.cos(angle) * distance,
+                ty: Math.sin(angle) * distance,
+                size: 72 + Math.random() * 24,
+                rotation: Math.random() * 360 - 180,
+                duration: 2000 + Math.random() * 500,
+            }
+        })
+
+        setParticles((current) => [...current, ...nextParticles].slice(-30))
+
+        nextParticles.forEach((particle) => {
+            const timer = window.setTimeout(() => {
+                setParticles((current) => current.filter((item) => item.id !== particle.id))
+            }, particle.duration)
+            particleTimersRef.current.push(timer)
+        })
+    }
+
+    useEffect(() => {
+        let animationFrame = 0
+        let previousTime = performance.now()
+
+        const animate = (time: number) => {
+            const elapsed = Math.min(time - previousTime, 32)
+            previousTime = time
+
+            if (!draggingRef.current) {
+                if (Math.abs(velocityRef.current) > 0.35) {
+                    rotationRef.current += velocityRef.current * elapsed / 16
+                    velocityRef.current *= Math.pow(0.955, elapsed / 16)
+                } else {
+                    velocityRef.current = 0
+                }
+
+                setRotation(rotationRef.current)
+            }
+
+            animationFrame = window.requestAnimationFrame(animate)
+        }
+
+        animationFrame = window.requestAnimationFrame(animate)
+
+        return () => {
+            window.cancelAnimationFrame(animationFrame)
+            particleTimersRef.current.forEach((timer) => window.clearTimeout(timer))
+        }
+    }, [])
+
+    function getPointerAngle(event: React.PointerEvent<HTMLDivElement>) {
+        if (!discRef.current) return 0
+        const rect = discRef.current.getBoundingClientRect()
+        const centerX = rect.left + rect.width / 2
+        const centerY = rect.top + rect.height / 2
+        return Math.atan2(event.clientY - centerY, event.clientX - centerX)
+    }
+
+    function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+        event.currentTarget.setPointerCapture(event.pointerId)
+        draggingRef.current = true
+        velocityRef.current = 0
+        lastAngleRef.current = getPointerAngle(event)
+        lastTimeRef.current = performance.now()
+        lastPointerRef.current = { x: event.clientX, y: event.clientY }
+    }
+
+    function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+        if (!draggingRef.current) return
+
+        const angle = getPointerAngle(event)
+        let angleDelta = angle - lastAngleRef.current
+        if (angleDelta > Math.PI) angleDelta -= Math.PI * 2
+        if (angleDelta < -Math.PI) angleDelta += Math.PI * 2
+
+        const now = performance.now()
+        const elapsed = Math.max(now - lastTimeRef.current, 8)
+        const degrees = angleDelta * 180 / Math.PI
+
+        if (Math.abs(degrees) > 0.05) {
+            rotationRef.current += degrees
+            velocityRef.current = degrees / elapsed * 16
+            setRotation(rotationRef.current)
+
+            if (Math.abs(degrees) > 1.5 && now - lastParticleTimeRef.current > 110) {
+                lastParticleTimeRef.current = now
+                emitParticles(event.clientX, event.clientY, Math.min(2, 1 + Math.floor(Math.abs(degrees) / 8)))
+            }
+        }
+
+        lastAngleRef.current = angle
+        lastTimeRef.current = now
+        lastPointerRef.current = { x: event.clientX, y: event.clientY }
+    }
+
+    function handlePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+        draggingRef.current = false
+        lastPointerRef.current = { x: event.clientX, y: event.clientY }
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+            event.currentTarget.releasePointerCapture(event.pointerId)
+        }
+    }
+
+    return (
+        <div className="relative">
+            <div className="relative w-full flex overflow-hidden">
+                <div className="w-1/2 aspect-square relative z-1 flex justify-center items-center">
+                    <Image draggable={false} fill src="/images/strawberry-group.png" className="pointer-events-none select-none object-scale-down" alt="Strawberry fields forever stylized album cover" />
+                </div>
+                <div className="w-1/2 aspect-square relative z-1 flex justify-center items-center">
+                    <Image draggable={false} fill src="/images/vinyl_player.png" className="pointer-events-none select-none object-scale-down" alt="Strawberry fields forever stylized album cover" />
+                    <div
+                        ref={discRef}
+                        draggable={false}
+                        onDragStart={(event) => event.preventDefault()}
+                        onPointerDown={handlePointerDown}
+                        onPointerMove={handlePointerMove}
+                        onPointerUp={handlePointerUp}
+                        onPointerCancel={handlePointerUp}
+                        className="w-[68%] scale-120 aspect-square absolute z-[2] top-[12%] left-[13.5%] origin-center cursor-grab active:cursor-grabbing touch-none select-none"
+                        style={{ transform: `rotate(${rotation}deg)` }}
+                    >
+                        <Image draggable={false} fill src="/images/vinyl_disc.png" className="pointer-events-none select-none" alt="Interactive strawberry vinyl disc" />
+                    </div>
+                    <div
+                        draggable={false}
+                        onDragStart={(event) => event.preventDefault()}
+                        onPointerDown={handlePointerDown}
+                        onPointerMove={handlePointerMove}
+                        onPointerUp={handlePointerUp}
+                        onPointerCancel={handlePointerUp}
+                        className="w-[19.5cqw] z-2 aspect-440/669 absolute top-[1.5cqw] right-[0.5cqw] cursor-grab active:cursor-grabbing touch-none select-none"
+                    >
+                        <Image draggable={false} fill src="/images/vinyl_needle.png" className="pointer-events-none select-none" alt="Strawberry fields forever stylized album cover" />
+                    </div>
+                </div>
+            </div>
+
+            <div className="fixed inset-0 z-[100] pointer-events-none overflow-hidden" aria-hidden="true">
+                {particles.map((particle) => (
+                    <div
+                        key={particle.id}
+                        className="vinyl-particle absolute"
+                        style={{
+                            left: particle.x,
+                            top: particle.y,
+                            width: particle.size,
+                            height: particle.size,
+                            animationDuration: `${particle.duration}ms`,
+                            "--particle-x": `${particle.tx}px`,
+                            "--particle-y": `${particle.ty}px`,
+                            "--particle-rotation": `${particle.rotation}deg`,
+                        } as React.CSSProperties}
+                    >
+                        <Image
+                            draggable={false}
+                            src="/images/strawberry.png"
+                            fill
+                            sizes="48px"
+                            alt=""
+                        />
+                    </div>
+                ))}
             </div>
         </div>
     )
@@ -97,21 +297,34 @@ export default function SabkoPage() {
             <section className="flex flex-col h-dvh max-h-[1200px]">
                 <Navbar />
                 <section className="relative bg-sabko-green grow overflow-hidden">
-                    <div className="bg-yellow p-container absolute w-full h-full"></div>
+                    <div className="bg-yellow p-container absolute w-full h-full">
+                        <div className="w-9 aspect-149/87 absolute top-6 left-container">
+                            <Image src={"/images/icon-diamond.png"} alt="Subko logo" fill />
+                        </div>
+                        <div className="w-4 aspect-60/137 absolute top-6 right-container">
+                            <Image src={"/images/icon-seed.png"} alt="Subko logo" fill />
+                        </div>
+                        <div className="w-9 aspect-square absolute bottom-6 left-container">
+                            <Image src={"/images/icon-plus.png"} alt="Subko logo" fill />
+                        </div>
+                        <div className="w-9 aspect-149/87 absolute bottom-6 right-container">
+                            <Image src={"/images/icon-croissant.png"} alt="Subko logo" fill />
+                        </div>
+                    </div>
                     <div className="flex justify-center mt-8 mb-2">
                         <div className="relative w-1/8 aspect-27/11">
                             <Image src={"/images/subko.png"} alt="Subko logo" fill />
                         </div>
                     </div>
                     <div className="relative">
-                        <div className="absolute left-1/2 -translate-x-1/2 top-0 w-12/15 aspect-2516/1586">
-                            <Image className="opacity-0" src={"/images/strawberry-fields.png"} alt="Strawberry fields forever stylized album cover for a menu" fill/>
-                            <div className="top-1/50 left-1/50 w-[47.5cqw] z-1 aspect-square absolute">
-                                <Image src={"/images/strawberry-album-cover.png"} alt="Strawberry fields forever stylized album cover for a menu" fill/>
+                        <div className="absolute left-1/2 -translate-x-1/2 top-0 w-13/15 aspect-2516/1586">
+                            <Image className="" src={"/images/strawberry-fields.png"} alt="Strawberry fields forever stylized album cover for a menu" fill />
+                            {/* <div className="top-1/50 left-3/50 w-[47.5cqw] z-1 aspect-square absolute">
+                                <Image src={"/images/strawberry-album-cover.png"} alt="Strawberry fields forever stylized album cover for a menu" fill />
                             </div>
-                            <div className="top-1/50 right-1/50 w-[47.5cqw] animate-slow-spin duration-500 aspect-square absolute">
-                                <Image src={"/images/strawberry-disc.png"} alt="Strawberry fields forever stylized album cover for a menu" fill/>
-                            </div>
+                            <div className="top-1/50 right-3/50 w-[47.5cqw] animate-slow-spin duration-500 aspect-square absolute">
+                                <Image src={"/images/strawberry-disc.png"} alt="Strawberry fields forever stylized album cover for a menu" fill />
+                            </div> */}
                         </div>
                     </div>
                 </section>
@@ -134,13 +347,13 @@ export default function SabkoPage() {
                                 <Tag value="Seasonal Menu" />
                             </div>
                         </div>
-                        <div className="w-2/5 space-y-6">
+                        <div className="w-11/30 space-y-6">
                             <p className="text-[1.25rem]">
                                 Taking inspiration from The Beatles’ Strawberry Fields Forever, the Strawberry Drop menu explores a new format for Subko’s seasonal releases. An interactive vinyl inspired format, inviting customers to pull the record out of its sleeve and discover the seasonal menu.
                             </p>
                             <p className="text-[1rem]">
-                                Concept Development: Saniya Murdeshwar<br/>
-                                Menu Design: Vishal Jha<br/>
+                                Concept Development: Saniya Murdeshwar<br />
+                                Menu Design: Vishal Jha<br />
                                 Visual Direction: Siddharth Bhatia and Rahul Reddy
                             </p>
                         </div>
@@ -174,44 +387,31 @@ export default function SabkoPage() {
             <section className="px-container py-18">
                 <p className="text-[2rem] text-center pb-18 max-w-[1000px] mx-auto">
                     Drag the record out to explore the menu and click to flip to Side B!
-                </p> 
-                <DiscDrag /> 
+                </p>
+                <DiscDrag />
                 <p className="text-[2rem] text-center py-18 max-w-[1000px] mx-auto">
                     The sleeve takes inspiration from traditional album covers, featuring previous Strawberry Drop volumes and a track-list of the seasonal offerings. On the vinyl it presents the menu across Side A and Side B, pairing each item with its description and food imagery.
-                </p> 
+                </p>
                 <div className="w-full aspect-2823/1119 relative">
-                    <Image alt="Strawberry fields design mosaic" src="/images/strawberry-mosaic.png" fill/> 
+                    <Image alt="Strawberry fields design mosaic" src="/images/strawberry-mosaic.png" fill />
                 </div>
 
                 <div className="grid grid-cols-16 grid-rows-10 gap-2.5 w-full aspect-1412/1138 py-18">
                     <div className="row-span-10 col-span-9 relative">
-                        <Image alt="Strawberry fields table image" src="/images/strawberry-table.png" className="object-cover" fill/> 
+                        <Image alt="Strawberry fields table image" src="/images/strawberry-table.png" className="object-cover" fill />
                     </div>
                     <div className="col-span-7 row-span-7 relative">
-                        <Image alt="Strawberry fields table image" src="/images/strawberry-menu.png" className="object-cover" fill/> 
+                        <Image alt="Strawberry fields table image" src="/images/strawberry-menu.png" className="object-cover" fill />
                     </div>
                     <div className="col-span-7 row-span-3 relative">
-                        <Image alt="Strawberry fields table image" src="/images/strawberry-album.png" className="object-cover" fill/> 
-                    </div>
-                </div> 
-                <p className="text-[2rem] text-center pb-18 max-w-[1000px] mx-auto">
-                    Give the record a spin and watch the strawberries play.
-                </p> 
-
-                <div className="relative w-full flex overflow-hidden">
-                    <div className="w-1/2 aspect-square relative z-1 flex justify-center items-center">
-                        <Image draggable={false} fill src="/images/strawberry-group.png" className="pointer-events-none select-none object-scale-down" alt="Strawberry fields forever stylized album cover"/>
-                    </div>
-                    <div className="w-1/2 aspect-square relative z-1 flex justify-center items-center">
-                        <Image draggable={false} fill src="/images/vinyl_player.png" className="pointer-events-none select-none object-scale-down" alt="Strawberry fields forever stylized album cover"/>
-                        <div className="w-[10cqw] origin-center scale-400 aspect-square absolute top-[16.3cqw] left-[17.2cqw] animate-slow-spin">
-                            <Image draggable={false} fill src="/images/vinyl_disc.png" className="pointer-events-none select-none" alt="Strawberry fields forever stylized album cover"/>
-                        </div>
-                        <div className="w-[19.5cqw] aspect-440/669 absolute top-[1.5cqw] right-[0.5cqw]">
-                            <Image draggable={false} fill src="/images/vinyl_needle.png" className="pointer-events-none select-none" alt="Strawberry fields forever stylized album cover"/>
-                        </div>
+                        <Image alt="Strawberry fields table image" src="/images/strawberry-album.png" className="object-cover" fill />
                     </div>
                 </div>
+                <p className="text-[2rem] text-center pb-18 max-w-[1000px] mx-auto">
+                    Give the record a spin and watch the strawberries play.
+                </p>
+
+                <VinylPlayer />
             </section>
         </>
     )

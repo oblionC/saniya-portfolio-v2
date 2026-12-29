@@ -25,6 +25,26 @@
   }
 }
 
+@keyframes strawberry-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.85) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(
+      calc(-50% + var(--particle-x)),
+      calc(-50% + var(--particle-y) + 90px)
+    ) scale(0.65) rotate(var(--particle-rotation));
+    opacity: 0.35;
+  }
+}
+
+.vinyl-particle {
+  animation-name: strawberry-burst;
+  animation-timing-function: cubic-bezier(0.12, 0.65, 0.35, 1);
+  animation-fill-mode: forwards;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -33,7 +53,7 @@
   --font-faculty-glyphic: var(--font-faculty-glyphic);
   --spacing-container: 2.875rem;
   --animate-slow-spin: slow-spin 30s linear infinite;
-  --animate-marquee-right: marquee-right 50s linear infinite;
+  --animate-marquee-right: marquee-right 80s linear infinite;
 }
 
 body {
