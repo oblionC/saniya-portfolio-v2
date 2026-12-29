@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Navbar() {
     return (
-        <nav className="font-faculty-glyphic px-container py-5 text-[2rem] flex justify-between">
+        <nav className="font-faculty-glyphic px-container py-5 text-[2rem] flex justify-between border-b-[3px] border-[#C9BD3D]">
             <div className="">
                 Saniya Murdeshwar
             </div>

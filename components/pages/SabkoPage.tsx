@@ -269,7 +269,7 @@ function VinylPlayer() {
                             left: particle.x,
                             top: particle.y,
                             width: particle.size,
-                            height: particle.size,
+                            aspectRatio: 93/128,
                             animationDuration: `${particle.duration}ms`,
                             "--particle-x": `${particle.tx}px`,
                             "--particle-y": `${particle.ty}px`,
