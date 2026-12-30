@@ -25,6 +25,26 @@
   }
 }
 
+@keyframes disc-drag-bob {
+  0%, 7%, 16%, 25%, 100% {
+    transform: translateX(0);
+  }
+  11%, 21% {
+    transform: translateX(12px);
+  }
+}
+
+.disc-drag-bob {
+  animation: disc-drag-bob 2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-drag-bob {
+    animation: none;
+  }
+}
+
 @keyframes strawberry-burst {
   0% {
     transform: translate(-50%, -50%) scale(0.85) rotate(0deg);

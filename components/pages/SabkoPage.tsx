@@ -18,21 +18,23 @@ function DiscDrag() {
     const [prevOffsetX, setPrevOffsetX] = useState(0)
     const [mouseDownX, setMouseDownX] = useState(0)
     const [mouseDown, setMouseDown] = useState(false)
-    const [flip, setFlip] = useState(false)
+    const [sleeveFlip, setSleeveFlip] = useState(false)
+    const [discFlip, setDiscFlip] = useState(false)
+    const [discBobOffsetX, setDiscBobOffsetX] = useState(0)
 
 
     function onMouseMove(e: MouseEvent) {
         if (!discRef.current) return
         const rect = discRef.current.getBoundingClientRect()
         if (mouseDown) {
-            setOffsetX(Math.min(Math.max(prevOffsetX + e.clientX - mouseDownX, 0), rect.width / 2))
+            setOffsetX(Math.min(Math.max(prevOffsetX + e.clientX - mouseDownX, 0), 4 * rect.width / 5))
         }
     }
     function onTouchMove(e: TouchEvent) {
         if (!discRef.current) return
         const rect = discRef.current.getBoundingClientRect()
         if (mouseDown) {
-            setOffsetX(Math.min(Math.max(prevOffsetX + e.touches[0].clientX - mouseDownX, 0), rect.width / 2))
+            setOffsetX(Math.min(Math.max(prevOffsetX + e.touches[0].clientX - mouseDownX, 0), 4 * rect.width / 5))
         }
     }
     function onMouseDown(e: MouseEvent) {
@@ -51,8 +53,11 @@ function DiscDrag() {
         if (!containerRef.current) return
         setMouseDown(false)
     }
-    function handleClick() {
-        if (prevOffsetX === offsetX) setFlip(x => !x)
+    function handleSleeveClick() {
+        if (prevOffsetX === offsetX) setSleeveFlip(x => !x)
+    }
+    function handleDiscClick() {
+        if (prevOffsetX === offsetX) setDiscFlip(x => !x)
     }
 
     useEffect(() => {
@@ -73,17 +78,79 @@ function DiscDrag() {
         }
     }, [mouseDown, prevOffsetX, offsetX])
 
+    useEffect(() => {
+        if (mouseDown || offsetX !== 0) {
+            setDiscBobOffsetX(0)
+            return
+        }
+
+        let animationFrame = 0
+        const startTime = performance.now()
+
+        const animate = (time: number) => {
+            const cycleTime = (time - startTime) % 2000
+
+            if (cycleTime < 800) {
+                const bobTime = cycleTime % 400
+                const progress = bobTime / 400
+                setDiscBobOffsetX(Math.sin(progress * Math.PI) * 14)
+            } else {
+                setDiscBobOffsetX(0)
+            }
+
+            animationFrame = window.requestAnimationFrame(animate)
+        }
+
+        animationFrame = window.requestAnimationFrame(animate)
+        return () => window.cancelAnimationFrame(animationFrame)
+    }, [mouseDown, offsetX])
+
     return (
         <div className="flex justify-center">
             <div ref={containerRef} className="flex relative select-none w-full">
-                <div className="bg-[#477495] absolute w-1/2 aspect-square top-0 left-[0.6cqw]"></div>
-                <div className="w-1/2 z-1 aspect-square relative ">
-                    <Image draggable={false} fill src="/images/strawberry-album-cover.png" className="pointer-events-none select-none z-2" alt="Strawberry fields forever stylized album cover" />
+                <div onClick={handleSleeveClick} className="w-1/2 aspect-square relative cursor-pointer">
+                    <div 
+                        style={{ transform: sleeveFlip ? "rotateY(90deg)" : "rotateY(0deg)", transitionDelay: sleeveFlip ? "0ms" : "200ms" }}
+                    className="bg-[#477495] absolute w-full transition-all aspect-square duration-200 top-0 left-[0.6cqw]"></div>
+                    <div 
+                        style={{
+                            transform: `${sleeveFlip ? "rotateY(0deg)" : "rotateY(90deg)"} scaleX(-1)`,
+                            transitionDelay: sleeveFlip ? "200ms" : "0ms",
+                            WebkitMaskImage: "url('/images/strawberry-album-cover.png')",
+                            maskImage: "url('/images/strawberry-album-cover.png')",
+                            WebkitMaskSize: "100% 100%",
+                            maskSize: "100% 100%",
+                            WebkitMaskRepeat: "no-repeat",
+                            maskRepeat: "no-repeat",
+                        }}
+                        className="bg-[#477495] absolute w-full transition-all aspect-square duration-200 top-0 -left-[0.3cqw]"
+                    ></div>
+                    <Image
+                        draggable={false}
+                        fill
+                        src="/images/strawberry-album-cover-back.png"
+                        alt="Back of the strawberry fields forever album sleeve"
+                        style={{ transform: sleeveFlip ? "rotateY(0deg)" : "rotateY(90deg)", transitionDelay: sleeveFlip ? "200ms" : "0ms" }}
+                        className="pointer-events-none select-none transition-all absolute left-100 duration-200 z-100"
+                    />
+                    <Image
+                        draggable={false}
+                        fill
+                        src="/images/strawberry-album-cover.png"
+                        alt="Strawberry fields forever stylized album cover"
+                        style={{ transform: sleeveFlip ? "rotateY(90deg)" : "rotateY(0deg)", transitionDelay: sleeveFlip ? "0ms" : "200ms" }}
+                        className="pointer-events-none select-none transition-all duration-200 z-100"
+                    />
                 </div>
-                <div onClick={handleClick} style={{ transform: "translateX(" + offsetX + "px" + ")" }} className="w-1/2 aspect-square transition-all duration-50 ease-out relative -left-1/4 cursor-pointer">
-                    <Image fill src="/images/strawberry-disc-back.png" alt="Strawberry fields forever stylized disc" style={{ transform: flip ? "rotateY(0deg)" : "rotateY(90deg)", transitionDelay: flip ? "200ms" : "0ms" }} className={"transition-all duration-200 "} />
-                    <Image fill src="/images/strawberry-disc.png" alt="Strawberry fields forever stylized disc" style={{ transform: flip ? "rotateY(90deg)" : "rotateY(0deg)", transitionDelay: flip ? "0ms" : "200ms" }} className={"transition-all duration-200 "} />
-                    <div ref={discRef} className="absolute top-0 left-0 w-full h-full"></div>
+                <div onClick={handleDiscClick} style={{ transform: "translateX(" + offsetX + "px" + ")" }} className="w-1/2 aspect-square transition-all duration-50 ease-out relative -left-4/10 cursor-grab active:cursor-grabbing">
+                    <div
+                        className="relative w-full h-full"
+                        style={{ transform: `translateX(${discBobOffsetX}px)` }}
+                    >
+                        <Image fill src="/images/strawberry-disc-back.png" alt="Strawberry fields forever stylized disc" draggable={false} style={{ transform: discFlip ? "rotateY(0deg)" : "rotateY(90deg)", transitionDelay: discFlip ? "200ms" : "0ms" }} className={"transition-all duration-200 pointer-events-none"} />
+                        <Image fill src="/images/strawberry-disc.png" alt="Strawberry fields forever stylized disc" draggable={false} style={{ transform: discFlip ? "rotateY(90deg)" : "rotateY(0deg)", transitionDelay: discFlip ? "0ms" : "200ms" }} className={"transition-all duration-200 pointer-events-none"} />
+                        <div ref={discRef} className="absolute top-0 left-0 w-full h-full"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -112,7 +179,9 @@ function VinylPlayer() {
     const particleIdRef = useRef(0)
     const particleTimersRef = useRef<number[]>([])
     const lastParticleTimeRef = useRef(0)
+    const hasBeenSpunRef = useRef(false)
     const [rotation, setRotation] = useState(0)
+    const [spinHintRotation, setSpinHintRotation] = useState(0)
     const [particles, setParticles] = useState<VinylParticle[]>([])
 
     function emitParticles(x: number, y: number, count: number) {
@@ -145,6 +214,7 @@ function VinylPlayer() {
     useEffect(() => {
         let animationFrame = 0
         let previousTime = performance.now()
+        const hintStartTime = previousTime
 
         const animate = (time: number) => {
             const elapsed = Math.min(time - previousTime, 32)
@@ -158,7 +228,22 @@ function VinylPlayer() {
                     velocityRef.current = 0
                 }
 
+                if (!hasBeenSpunRef.current && Math.abs(velocityRef.current) < 0.35) {
+                    const cycleTime = (time - hintStartTime) % 3000
+                    if (cycleTime < 900) {
+                        const hintTime = cycleTime % 450
+                        const progress = hintTime / 450
+                        setSpinHintRotation(Math.sin(progress * Math.PI) * 12)
+                    } else {
+                        setSpinHintRotation(0)
+                    }
+                } else {
+                    setSpinHintRotation(0)
+                }
+
                 setRotation(rotationRef.current)
+            } else {
+                setSpinHintRotation(0)
             }
 
             animationFrame = window.requestAnimationFrame(animate)
@@ -202,6 +287,8 @@ function VinylPlayer() {
         const degrees = angleDelta * 180 / Math.PI
 
         if (Math.abs(degrees) > 0.05) {
+            hasBeenSpunRef.current = true
+            setSpinHintRotation(0)
             rotationRef.current += degrees
             velocityRef.current = degrees / elapsed * 16
             setRotation(rotationRef.current)
@@ -242,7 +329,7 @@ function VinylPlayer() {
                         onPointerUp={handlePointerUp}
                         onPointerCancel={handlePointerUp}
                         className="w-[68%] scale-120 aspect-square absolute z-[2] top-[12%] left-[13.5%] origin-center cursor-grab active:cursor-grabbing touch-none select-none"
-                        style={{ transform: `rotate(${rotation}deg)` }}
+                        style={{ transform: `rotate(${rotation + spinHintRotation}deg)` }}
                     >
                         <Image draggable={false} fill src="/images/vinyl_disc.png" className="pointer-events-none select-none" alt="Interactive strawberry vinyl disc" />
                     </div>
@@ -317,7 +404,7 @@ export default function SabkoPage() {
                         </div>
                     </div>
                     <div className="relative">
-                        <div className="absolute left-1/2 -translate-x-1/2 top-0 w-13/15 aspect-2516/1586">
+                        <div className="absolute left-1/2 -translate-x-1/2 top-0 w-23/30 aspect-2516/1586">
                             <Image className="" src={"/images/strawberry-fields.png"} alt="Strawberry fields forever stylized album cover for a menu" fill />
                             {/* <div className="top-1/50 left-3/50 w-[47.5cqw] z-1 aspect-square absolute">
                                 <Image src={"/images/strawberry-album-cover.png"} alt="Strawberry fields forever stylized album cover for a menu" fill />
