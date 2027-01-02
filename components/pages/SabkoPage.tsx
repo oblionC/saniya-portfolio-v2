@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 function Tag({ value }: { value: string }) {
     return (
-        <div className="border-[3px] border-background p-2 text-6">
+        <div className="border-[3px] border-background p-2 text-[0.75rem] sm:text-[0.875rem] md:text-base">
             {value}
         </div>
     )
@@ -106,7 +106,7 @@ function DiscDrag() {
     }, [mouseDown, offsetX])
 
     return (
-        <div className="flex justify-center">
+        <div className="lg:flex hidden justify-center">
             <div ref={containerRef} className="flex relative select-none w-full">
                 <div onClick={handleSleeveClick} className="w-1/2 aspect-square relative cursor-pointer">
                     <div 
@@ -314,11 +314,11 @@ function VinylPlayer() {
 
     return (
         <div className="relative">
-            <div className="relative w-full flex overflow-hidden">
-                <div className="w-1/2 aspect-square relative z-1 flex justify-center items-center">
+            <div className="relative w-full flex lg:flex-row flex-col-reverse overflow-hidden">
+                <div className="lg:w-1/2 aspect-square relative z-1 flex justify-center items-center">
                     <Image draggable={false} fill src="/images/strawberry-group.png" className="pointer-events-none select-none object-scale-down" alt="Strawberry fields forever stylized album cover" />
                 </div>
-                <div className="w-1/2 aspect-square relative z-1 flex justify-center items-center">
+                <div className="lg:w-1/2 aspect-square relative z-1 flex justify-center items-center">
                     <Image draggable={false} fill src="/images/vinyl_player.png" className="pointer-events-none select-none object-scale-down" alt="Strawberry fields forever stylized album cover" />
                     <div
                         ref={discRef}
@@ -381,25 +381,25 @@ export default function SabkoPage() {
     return (
         <>
             {/* Hero */}
-            <section className="flex flex-col h-dvh max-h-[1200px]">
+            <section className="flex flex-col h-dvh max-h-[1200px] lg:min-h-auto min-h-[900px]">
                 <Navbar />
                 <section className="relative bg-sabko-green grow overflow-hidden">
                     <div className="bg-yellow p-container absolute w-full h-full">
-                        <div className="w-9 aspect-149/87 absolute top-6 left-container">
+                        <div className="lg:w-9 w-7 aspect-149/87 absolute lg:top-6 top-3 lg:left-container left-container-lg">
                             <Image src={"/images/icon-diamond.png"} alt="Subko logo" fill />
                         </div>
-                        <div className="w-4 aspect-60/137 absolute top-6 right-container">
+                        <div className="lg:w-4 w-3 aspect-60/137 absolute lg:top-6 top-3 lg:right-container right-container-lg">
                             <Image src={"/images/icon-seed.png"} alt="Subko logo" fill />
                         </div>
-                        <div className="w-9 aspect-square absolute bottom-6 left-container">
+                        <div className="lg:w-9 w-7 aspect-square absolute lg:bottom-6 bottom-3 lg:left-container left-container-lg">
                             <Image src={"/images/icon-plus.png"} alt="Subko logo" fill />
                         </div>
-                        <div className="w-9 aspect-149/87 absolute bottom-6 right-container">
+                        <div className="lg:w-9 w-7 aspect-149/87 absolute lg:bottom-6 bottom-3 lg:right-container right-container-lg">
                             <Image src={"/images/icon-croissant.png"} alt="Subko logo" fill />
                         </div>
                     </div>
                     <div className="flex justify-center mt-8 mb-2">
-                        <div className="relative w-1/8 aspect-27/11">
+                        <div className="relative lg:w-1/8 w-2/10 aspect-27/11">
                             <Image src={"/images/subko.png"} alt="Subko logo" fill />
                         </div>
                     </div>
@@ -416,16 +416,16 @@ export default function SabkoPage() {
                     </div>
                 </section>
                 <section className="px-container py-5 bg-secondary text-background ">
-                    <div className="flex">
-                        <div className="flex flex-col justify-between grow">
+                    <div className="flex lg:flex-row gap-4 flex-col">
+                        <div className="lg:gap-0 flex flex-col justify-between grow">
                             <div className="">
-                                <h1 className="text-[2.5rem]">
-                                    STRAWBERRY DROP MENU <span className="text-[1rem]">2026</span>
+                                <h1 className="text-[1.5rem] lg:text-[2.5rem]">
+                                    STRAWBERRY DROP MENU <span className="text-[0.75rem] sm:text-[0.875rem] md:text-[1rem]">2026</span>
                                 </h1>
-                                <h2 className="text-[1.5rem] mb-3">
+                                <h2 className="text-[1rem] lg:text-[1.5rem] mb-3">
                                     Company/ Client
                                 </h2>
-                                <div className="relative w-27 h-11">
+                                <div className="relative w-27 h-11 mb-4">
                                     <Image src={"/images/subko.png"} alt="Subko logo" fill />
                                 </div>
                             </div>
@@ -434,11 +434,11 @@ export default function SabkoPage() {
                                 <Tag value="Seasonal Menu" />
                             </div>
                         </div>
-                        <div className="w-11/30 space-y-6">
-                            <p className="text-[1.25rem]">
+                        <div className="lg:w-11/30 space-y-6">
+                            <p className="text-[1rem] lg:text-[1.25rem]">
                                 Taking inspiration from The Beatles’ Strawberry Fields Forever, the Strawberry Drop menu explores a new format for Subko’s seasonal releases. An interactive vinyl inspired format, inviting customers to pull the record out of its sleeve and discover the seasonal menu.
                             </p>
-                            <p className="text-[1rem]">
+                            <p className="text-[0.875rem] lg:text-[1rem]">
                                 Concept Development: Saniya Murdeshwar<br />
                                 Menu Design: Vishal Jha<br />
                                 Visual Direction: Siddharth Bhatia and Rahul Reddy
@@ -472,29 +472,37 @@ export default function SabkoPage() {
             </section>
 
             <section className="px-container py-18">
-                <p className="text-[2rem] text-center pb-18 max-w-[1000px] mx-auto">
+                <p className="text-[1.25rem] sm:text-[1.5rem] md:text-[1.75rem] lg:text-[2rem] text-center pb-18 max-w-[1000px] mx-auto">
                     Drag the record out to explore the menu and click to flip to Side B!
                 </p>
+
                 <DiscDrag />
-                <p className="text-[2rem] text-center py-18 max-w-[1000px] mx-auto">
+                <div className="lg:hidden grid grid-cols-2 grid-rows-2 relative">
+                    
+                </div>
+                <p className="text-[1.25rem] sm:text-[1.5rem] md:text-[1.75rem] lg:text-[2rem] text-center py-18 max-w-[1000px] mx-auto">
                     The sleeve takes inspiration from traditional album covers, featuring previous Strawberry Drop volumes and a track-list of the seasonal offerings. On the vinyl it presents the menu across Side A and Side B, pairing each item with its description and food imagery.
                 </p>
-                <div className="w-full aspect-2823/1119 relative">
+
+                <div className="lg:visible hidden w-full aspect-2823/1119 relative">
                     <Image alt="Strawberry fields design mosaic" src="/images/strawberry-mosaic.png" fill />
                 </div>
+                <div className="lg:hidden visible w-full aspect-1525/1921 relative">
+                    <Image alt="Strawberry fields design mosaic" src="/images/strawberry-mosaic-mobile.png" fill />
+                </div>
 
-                <div className="grid grid-cols-16 grid-rows-10 gap-2.5 w-full aspect-1412/1138 py-18">
-                    <div className="row-span-10 col-span-9 relative">
+                <div className="lg:grid flex flex-col lg:grid-cols-16 lg:grid-rows-10 gap-4 w-full lg:aspect-1412/1138 py-18">
+                    <div className="lg:row-span-10 lg:col-span-9 w-full lg:aspect-auto aspect-3072/4096 relative">
                         <Image alt="Strawberry fields table image" src="/images/strawberry-table.png" className="object-cover" fill />
                     </div>
-                    <div className="col-span-7 row-span-7 relative">
+                    <div className="lg:col-span-7 lg:row-span-7 w-full lg:aspect-auto aspect-2730/4096 relative">
                         <Image alt="Strawberry fields table image" src="/images/strawberry-menu.png" className="object-cover" fill />
                     </div>
-                    <div className="col-span-7 row-span-3 relative">
+                    <div className="lg:col-span-7 lg:row-span-3 w-full lg:aspect-auto aspect-3193/1575 relative">
                         <Image alt="Strawberry fields table image" src="/images/strawberry-album.png" className="object-cover" fill />
                     </div>
                 </div>
-                <p className="text-[2rem] text-center pb-18 max-w-[1000px] mx-auto">
+                <p className="text-[1.25rem] sm:text-[1.5rem] md:text-[1.75rem] lg:text-[2rem] text-center pb-18 max-w-[1000px] mx-auto">
                     Give the record a spin and watch the strawberries play.
                 </p>
 

@@ -72,6 +72,7 @@
   --color-secondary: var(--secondary);
   --font-faculty-glyphic: var(--font-faculty-glyphic);
   --spacing-container: 2.875rem;
+  --spacing-container-lg: 1rem;
   --animate-slow-spin: slow-spin 30s linear infinite;
   --animate-marquee-right: marquee-right 80s linear infinite;
 }
