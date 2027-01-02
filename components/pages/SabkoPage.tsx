@@ -314,7 +314,7 @@ function VinylPlayer() {
 
     return (
         <div className="relative">
-            <div className="relative w-full flex lg:flex-row flex-col-reverse overflow-hidden">
+            <div className="relative w-full flex lg:flex-row lg:gap-0 gap-3 flex-col-reverse overflow-hidden">
                 <div className="lg:w-1/2 aspect-square relative z-1 flex justify-center items-center">
                     <Image draggable={false} fill src="/images/strawberry-group.png" className="pointer-events-none select-none object-scale-down" alt="Strawberry fields forever stylized album cover" />
                 </div>
@@ -415,7 +415,7 @@ export default function SabkoPage() {
                         </div>
                     </div>
                 </section>
-                <section className="px-container py-5 bg-secondary text-background ">
+                <section className="lg:px-container px-container-lg py-5 bg-secondary text-background ">
                     <div className="flex lg:flex-row gap-4 flex-col">
                         <div className="lg:gap-0 flex flex-col justify-between grow">
                             <div className="">
@@ -471,15 +471,58 @@ export default function SabkoPage() {
                 </section>
             </section>
 
-            <section className="px-container py-18">
+            <section className="lg:px-container px-container-lg py-18">
                 <p className="text-[1.25rem] sm:text-[1.5rem] md:text-[1.75rem] lg:text-[2rem] text-center pb-18 max-w-[1000px] mx-auto">
                     Drag the record out to explore the menu and click to flip to Side B!
                 </p>
 
                 <DiscDrag />
-                <div className="lg:hidden grid grid-cols-2 grid-rows-2 relative">
-                    
+                <div className="lg:hidden grid grid-cols-2 grid-rows-2 gap-2 relative w-full aspect-square">
+                    <div className="col-span-1 row-span-1 w-full h-full bg-[#477495] relative">
+                        <Image
+                            draggable={false}
+                            fill
+                            src="/images/strawberry-album-cover.png"
+                            alt="Strawberry fields forever stylized album cover"
+                            className="pointer-events-none select-none"
+                        />
+                    </div>
+                    <div className="col-span-1 row-span-1 w-full h-full relative">
+                        <Image
+                            draggable={false}
+                            fill
+                            src="/images/strawberry-disc.png"
+                            alt="Strawberry fields forever stylized album cover"
+                            className="pointer-events-none select-none"
+                        />
+                    </div>
+                    <div className="col-span-1 row-span-1 w-full h-full relative">
+                        <Image
+                            draggable={false}
+                            fill
+                            src="/images/strawberry-disc-back.png"
+                            alt="Strawberry fields forever stylized album cover"
+                            className="pointer-events-none select-none"
+                        />
+                    </div>
+                    <div className="col-span-1 row-span-1 w-full h-full bg-[#477495] relative">
+                        <Image
+                            draggable={false}
+                            fill
+                            src="/images/strawberry-album-cover-back.png"
+                            alt="Strawberry fields forever stylized album cover"
+                            className="pointer-events-none select-none"
+                        />
+                    </div>
+                    {/* <Image
+                        draggable={false}
+                        fill
+                        src="/images/strawberry-album-cover-back.png"
+                        alt="Back of the strawberry fields forever album sleeve"
+                        className="pointer-events-none select-none transition-all absolute left-100 duration-200 z-100"
+                    /> */}
                 </div>
+
                 <p className="text-[1.25rem] sm:text-[1.5rem] md:text-[1.75rem] lg:text-[2rem] text-center py-18 max-w-[1000px] mx-auto">
                     The sleeve takes inspiration from traditional album covers, featuring previous Strawberry Drop volumes and a track-list of the seasonal offerings. On the vinyl it presents the menu across Side A and Side B, pairing each item with its description and food imagery.
                 </p>
